@@ -1,6 +1,6 @@
 import express from "express";
 import { requireTutorUser } from "./security.ts";
-import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 
 const MODEL_NAME = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
@@ -180,9 +180,6 @@ export const app = express();
         history,
         config: {
           systemInstruction,
-          thinkingConfig: {
-            thinkingLevel: ThinkingLevel.LOW,
-          },
         },
       });
 
