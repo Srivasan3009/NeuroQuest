@@ -30,7 +30,7 @@ export const PlusView: React.FC<PlusViewProps> = ({
 
   const handleSubscribe = () => {
     soundFx.playChestOpen();
-    onTogglePlus();
+    setPolicyModal("Billing unavailable");
   };
 
   return (
@@ -212,9 +212,9 @@ export const PlusView: React.FC<PlusViewProps> = ({
           <div className="w-full max-w-md rounded-3xl p-6 bg-slate-900 border border-slate-700 shadow-2xl text-slate-100 space-y-4">
             <h3 className="text-base font-bold text-slate-100">{policyModal}</h3>
             <p className="text-xs text-slate-300 leading-relaxed">
-              NeuroQuest follows privacy-first policies. Your learning telemetry and prompt experiments
-              are safely kept in your local workspace sandbox. Subscription cancellations take effect
-              at the conclusion of the active billing cycle.
+              {policyModal === "Billing unavailable"
+                ? "Subscriptions are not available yet. No payment has been taken."
+                : "This page is a preview. Policies and support details will be available before billing launches."}
             </p>
             <button
               onClick={() => setPolicyModal(null)}

@@ -210,7 +210,7 @@ export const FriendsFeedModal: React.FC<FriendsFeedModalProps> = ({
               </div>
               <div>
                 <h2 className="font-display text-base sm:text-lg font-semibold tracking-tight">
-                  Study Squad & Social
+                  Study Squad & Social · Local preview
                 </h2>
                 <div
                   className={`flex items-center gap-1.5 text-xs ${
@@ -296,7 +296,7 @@ export const FriendsFeedModal: React.FC<FriendsFeedModalProps> = ({
                 }`}
               >
                 <Activity className="w-3.5 h-3.5" />
-                <span>Live Feed</span>
+                <span>Local Feed</span>
                 <span className="font-mono tabular-nums opacity-65">{feed.length}</span>
               </button>
 

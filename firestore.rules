@@ -208,6 +208,7 @@ service cloud.firestore {
         && isValidId(userId)
         && isOwner(userId)
         && isValidUserProfile(incoming(), userId)
+        && incoming().isPlus == false
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
 
@@ -243,7 +244,6 @@ service cloud.firestore {
             'age',
             'avatarUrl',
             'mascotRole',
-            'isPlus',
             'sparks',
             'theme',
             'authProvider',
@@ -270,36 +270,11 @@ service cloud.firestore {
 
     // Public non-PII League Leaderboard entries
     match /leaderboard/{userId} {
-      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || (resource != null && resource.data.isPublic == true));
-      allow list: if isSignedIn() && resource.data.isPublic == true;
+      // Existing entries may contain unverified client data. Keep them private until migrated.
+      allow get, list: if false;
 
-      allow create: if isVerifiedUser()
-        && isValidId(userId)
-        && isOwner(userId)
-        && isValidLeaderboardEntry(incoming(), userId)
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
-
-      allow update: if isVerifiedUser()
-        && isValidId(userId)
-        && isOwner(userId)
-        && isValidLeaderboardEntry(incoming(), userId)
-        && incoming().uid == existing().uid
-        && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly([
-          'fullName',
-          'username',
-          'avatarUrl',
-          'sparks',
-          'xp',
-          'level',
-          'completedQuestsCount',
-          'isPublic',
-          'updatedAt'
-        ]);
-
-      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+      // Only a trusted server using the Admin SDK may publish rankings.
+      allow create, update, delete: if false;
     }
   }
 }
