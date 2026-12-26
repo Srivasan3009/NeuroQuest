@@ -25,8 +25,10 @@ import {
   computeMilestoneBadges,
   getAchievementsSummary,
 } from "../../utils/achievements";
+import { motion, AnimatePresence } from "motion/react";
 import { soundFx } from "../../utils/sound";
 import { AppleSurfaceButton } from "../ui/AppleSurfaceButton";
+import { APPLE_SPRINGS, backdropVariants, modalDialogVariants } from "../../utils/motion";
 
 interface AchievementsProps {
   user: UserProfile;
@@ -312,11 +314,13 @@ export const Achievements: React.FC<AchievementsProps> = ({
             </span>
           </div>
           <div className="w-full h-2 rounded-full overflow-hidden neu-progress-track">
-            <div
-              className={`h-full transition-all duration-500 rounded-full ${
+            <motion.div
+              initial={false}
+              animate={{ scaleX: Math.min(1, Math.max(0, summary.percent / 100)) }}
+              transition={APPLE_SPRINGS.progress}
+              className={`h-full w-full origin-left rounded-full will-change-transform ${
                 isDark ? "bg-[#2997FF]" : "bg-[#0071E3]"
               }`}
-              style={{ width: `${summary.percent}%` }}
             />
           </div>
         </div>
@@ -443,16 +447,25 @@ export const Achievements: React.FC<AchievementsProps> = ({
                   soundFx.playTap();
                   setFilterStatus(status);
                 }}
-                className={`flex-1 py-1.5 px-3 rounded-full text-xs font-semibold transition-all tabular-nums whitespace-nowrap ${
+                className={`relative flex-1 py-1.5 px-3 rounded-full text-xs font-semibold transition-colors duration-200 tabular-nums whitespace-nowrap z-10 ${
                   isActive
                     ? isDark
-                      ? "bg-[#2C2C2E] text-white shadow-xs"
-                      : "bg-white text-[#1D1D1F] shadow-xs"
+                      ? "text-white"
+                      : "text-[#1D1D1F]"
                     : isDark
                     ? "text-zinc-400 hover:text-zinc-200"
                     : "text-[#6E6E73] hover:text-[#1D1D1F]"
                 }`}
               >
+                {isActive && (
+                  <motion.span
+                    layoutId="achievements-status-pill"
+                    transition={APPLE_SPRINGS.pill}
+                    className={`absolute inset-0 rounded-full -z-10 ${
+                      isDark ? "bg-[#2C2C2E] shadow-xs" : "bg-white shadow-xs"
+                    }`}
+                  />
+                )}
                 {status === "all"
                   ? "All"
                   : status === "earned"
@@ -570,15 +583,17 @@ export const Achievements: React.FC<AchievementsProps> = ({
                   </span>
                 </div>
                 <div className="w-full h-1.5 rounded-full overflow-hidden neu-progress-track">
-                  <div
-                    className={`h-full transition-all duration-300 rounded-full ${
+                  <motion.div
+                    initial={false}
+                    animate={{ scaleX: Math.min(1, Math.max(0, badge.progressPercent / 100)) }}
+                    transition={APPLE_SPRINGS.progress}
+                    className={`h-full w-full origin-left rounded-full will-change-transform ${
                       isUnlocked
                         ? "bg-emerald-500"
                         : isDark
                         ? "bg-[#2997FF]"
                         : "bg-[#0071E3]"
                     }`}
-                    style={{ width: `${badge.progressPercent}%` }}
                   />
                 </div>
               </div>
@@ -604,14 +619,32 @@ export const Achievements: React.FC<AchievementsProps> = ({
       )}
 
       {/* Badge Detail Modal */}
-      {selectedBadge && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm">
-          <div className="apple-surface w-full max-w-sm rounded-3xl p-6 space-y-5 relative">
-            <button
+      <AnimatePresence>
+        {selectedBadge && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              variants={backdropVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
               onClick={() => {
                 soundFx.playTap();
                 setSelectedBadge(null);
               }}
+              className="fixed inset-0 bg-black/40 backdrop-blur-xs"
+            />
+            <motion.div
+              variants={modalDialogVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="apple-surface w-full max-w-sm rounded-3xl p-6 space-y-5 relative z-10"
+            >
+              <button
+                onClick={() => {
+                  soundFx.playTap();
+                  setSelectedBadge(null);
+                }}
               className="absolute top-4 right-4 p-1.5 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
             >
               <X className="w-4 h-4" />
@@ -668,11 +701,13 @@ export const Achievements: React.FC<AchievementsProps> = ({
                 </span>
               </div>
               <div className="w-full h-2 rounded-full overflow-hidden neu-progress-track">
-                <div
-                  className={`h-full transition-all duration-300 rounded-full ${
+                <motion.div
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: Math.min(1, Math.max(0, selectedBadge.progressPercent / 100)) }}
+                  transition={APPLE_SPRINGS.progress}
+                  className={`h-full w-full origin-left rounded-full will-change-transform ${
                     selectedBadge.isEarned ? "bg-emerald-500" : "bg-[#0071E3]"
                   }`}
-                  style={{ width: `${selectedBadge.progressPercent}%` }}
                 />
               </div>
             </div>
@@ -719,9 +754,10 @@ export const Achievements: React.FC<AchievementsProps> = ({
             >
               Done
             </button>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </div>
   );
 };

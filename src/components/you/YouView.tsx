@@ -3,14 +3,11 @@ import { motion, AnimatePresence } from "motion/react";
 import {
   Settings,
   Users,
-  FolderArchive,
-  Bookmark,
   Award,
   LogOut,
   ChevronRight,
   ChevronDown,
   Volume2,
-  Mic,
   Palette,
   Play,
   Check,
@@ -32,6 +29,7 @@ import { FriendsFeedModal } from "../social/FriendsFeedModal";
 import { dataStore } from "../../services/storage";
 import { socialService } from "../../services/social";
 import { AppleSurfaceButton } from "../ui/AppleSurfaceButton";
+import { backdropVariants, modalDialogVariants } from "../../utils/motion";
 
 interface YouViewProps {
   user: UserProfile;
@@ -106,8 +104,14 @@ export const YouView: React.FC<YouViewProps> = ({
   const [hapticsEnabled, setHapticsEnabled] = useState(
     audioManager.isHapticsEnabled()
   );
-  const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [activeSubModal, setActiveSubModal] = useState<string | null>(null);
+  const isCloudSynced = dataStore.isCloudSynced();
+  const totalQuestsCount = useMemo(
+    () => (stages ? stages.reduce((sum, s) => sum + s.quests.length, 0) : 6),
+    [stages]
+  );
+  const completedQuestsCount = user.completedQuestIds?.length || 0;
+  const totalStagesCount = stages?.length || 6;
 
   const userRankLabel =
     (user as { rank?: string }).rank || `Level ${user.level || 1} Cadet`;
@@ -459,33 +463,6 @@ export const YouView: React.FC<YouViewProps> = ({
                     />
                   </div>
 
-                  {/* NeuroBot Voice */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <Mic
-                        className={`w-4 h-4 ${
-                          isDark ? "text-[#2997FF]" : "text-[#0071E3]"
-                        }`}
-                      />
-                      <div>
-                        <div className="font-semibold text-xs sm:text-sm">
-                          NeuroBot Narration
-                        </div>
-                        <div
-                          className={`text-xs ${
-                            isDark ? "text-zinc-400" : "text-[#6E6E73]"
-                          }`}
-                        >
-                          Spoken explanations during lessons
-                        </div>
-                      </div>
-                    </div>
-                    <ToggleSwitch
-                      enabled={voiceEnabled}
-                      onToggle={() => setVoiceEnabled(!voiceEnabled)}
-                    />
-                  </div>
-
                   {/* Appearance Selector */}
                   <div
                     className={`space-y-2.5 pt-4 border-t ${
@@ -536,7 +513,7 @@ export const YouView: React.FC<YouViewProps> = ({
                           <button
                             key={th.id}
                             onClick={() => handleThemeChange(th.id)}
-                            className={`p-3 rounded-2xl text-left border transition-all ${
+                            className={`p-3 rounded-2xl text-left border transition-colors duration-180 ${
                               isSelected
                                 ? isDark
                                   ? "bg-[#2997FF]/15 border-[#2997FF]/50 text-white"
@@ -667,9 +644,19 @@ export const YouView: React.FC<YouViewProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
-                    <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                      Firebase Cloud Sync Active
+                    <CheckCircle2
+                      className={`w-4 h-4 shrink-0 ${
+                        isCloudSynced ? "text-emerald-500" : "text-[#0071E3] dark:text-[#2997FF]"
+                      }`}
+                    />
+                    <span
+                      className={`font-medium ${
+                        isCloudSynced
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-[#0071E3] dark:text-[#2997FF]"
+                      }`}
+                    >
+                      {isCloudSynced ? "Firebase Cloud Sync Active" : "Saved Locally (Free Entry)"}
                     </span>
                   </div>
                   <p
@@ -677,41 +664,10 @@ export const YouView: React.FC<YouViewProps> = ({
                       isDark ? "text-zinc-400" : "text-[#6E6E73]"
                     }`}
                   >
-                    Your XP, Sparks, completed lessons, and achievements are synced securely across sessions.
+                    {isCloudSynced
+                      ? "Your XP, Sparks, completed lessons, and achievements are synced securely across sessions."
+                      : "Your XP, Sparks, completed lessons, and achievements are saved right in this browser."}
                   </p>
-
-                  <div
-                    className={`pt-3 border-t flex justify-between items-center ${
-                      isDark ? "border-white/[0.06]" : "border-black/[0.05]"
-                    }`}
-                  >
-                    <div>
-                      <div className="font-semibold">Profile Picture</div>
-                      <div
-                        className={`text-[11px] ${
-                          isDark ? "text-zinc-400" : "text-[#6E6E73]"
-                        }`}
-                      >
-                        Upload or customize avatar
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      id="btn-settings-manage-avatar"
-                      onClick={() => {
-                        soundFx.playTap();
-                        setIsAvatarModalOpen(true);
-                      }}
-                      className={`px-3 py-1.5 rounded-full font-medium text-xs flex items-center gap-1.5 transition-colors ${
-                        isDark
-                          ? "bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200"
-                          : "bg-black/[0.05] hover:bg-black/[0.08] text-[#1D1D1F]"
-                      }`}
-                    >
-                      <Camera className="w-3.5 h-3.5" />
-                      <span>Manage</span>
-                    </button>
-                  </div>
 
                   <div
                     className={`pt-3 border-t ${
@@ -962,64 +918,6 @@ export const YouView: React.FC<YouViewProps> = ({
             <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
           </button>
 
-          {/* Portfolio */}
-          <button
-            onClick={() => setActiveSubModal("portfolio")}
-            className="w-full p-4 sm:px-5 flex items-center justify-between text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors"
-          >
-            <div className="flex items-center gap-3.5">
-              <div
-                className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                  isDark
-                    ? "bg-emerald-500/15 text-emerald-300"
-                    : "bg-emerald-500/10 text-emerald-600"
-                }`}
-              >
-                <FolderArchive className="w-4.5 h-4.5" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold">Portfolio</div>
-                <div
-                  className={`text-xs ${
-                    isDark ? "text-zinc-400" : "text-[#6E6E73]"
-                  }`}
-                >
-                  Saved prompts, checklists, and notes
-                </div>
-              </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
-          </button>
-
-          {/* Bookmarks */}
-          <button
-            onClick={() => setActiveSubModal("bookmarks")}
-            className="w-full p-4 sm:px-5 flex items-center justify-between text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors"
-          >
-            <div className="flex items-center gap-3.5">
-              <div
-                className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                  isDark
-                    ? "bg-sky-500/15 text-sky-300"
-                    : "bg-sky-500/10 text-sky-600"
-                }`}
-              >
-                <Bookmark className="w-4.5 h-4.5" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold">Bookmarks</div>
-                <div
-                  className={`text-xs ${
-                    isDark ? "text-zinc-400" : "text-[#6E6E73]"
-                  }`}
-                >
-                  Saved lessons and concepts
-                </div>
-              </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
-          </button>
-
           {/* Certificates */}
           <button
             onClick={() => setActiveSubModal("certificates")}
@@ -1112,7 +1010,7 @@ export const YouView: React.FC<YouViewProps> = ({
                   isDark ? "text-zinc-400" : "text-[#6E6E73]"
                 }`}
               >
-                6 Stages · Verified
+                {completedQuestsCount}/{totalQuestsCount} Quests Complete
               </div>
             </AppleSurfaceButton>
 
@@ -1142,49 +1040,54 @@ export const YouView: React.FC<YouViewProps> = ({
           </div>
         </div>
 
-        {/* Sign Out */}
-        <AppleSurfaceButton
-          pressScale={0.985}
-          hoverScale={1.004}
-          onClick={() => {
-            soundFx.playTap();
-            if (onLogOut) {
-              onLogOut();
-            } else if (confirm("Log out of current session?")) {
-              onResetProgress();
-            }
-          }}
-          className="apple-surface w-full py-3.5 rounded-2xl text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center justify-center gap-2 hover:bg-rose-500/[0.04] transition-colors"
-        >
-          <LogOut className="w-4 h-4" />
-          <span>Sign Out</span>
-        </AppleSurfaceButton>
+        {/* Sign Out (only shown when signed in to a real account) */}
+        {isCloudSynced && (
+          <AppleSurfaceButton
+            pressScale={0.985}
+            hoverScale={1.004}
+            onClick={() => {
+              soundFx.playTap();
+              if (onLogOut) {
+                onLogOut();
+              } else if (confirm("Log out of current session?")) {
+                onResetProgress();
+              }
+            }}
+            className="apple-surface w-full py-3.5 rounded-2xl text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center justify-center gap-2 hover:bg-rose-500/[0.04] transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Sign Out</span>
+          </AppleSurfaceButton>
+        )}
 
-        {/* Sub-modals for Portfolio / Bookmarks / Certificates */}
+        {/* Sub-modal for Certificates */}
         <AnimatePresence>
-          {activeSubModal && activeSubModal !== "friends" && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm">
+          {activeSubModal === "certificates" && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
               <motion.div
-                initial={{ opacity: 0, scale: 0.96, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96, y: 10 }}
-                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="apple-surface w-full max-w-md rounded-3xl p-6 space-y-4"
+                variants={backdropVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                onClick={() => setActiveSubModal(null)}
+                className="fixed inset-0 bg-black/40 backdrop-blur-xs"
+              />
+              <motion.div
+                variants={modalDialogVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                className="apple-surface w-full max-w-md rounded-3xl p-6 space-y-4 relative z-10"
               >
-                <h3 className="text-base font-bold capitalize">
-                  {activeSubModal}
+                <h3 className="text-base font-bold">
+                  AI Cadet Certificate
                 </h3>
                 <p
                   className={`text-xs leading-relaxed ${
                     isDark ? "text-zinc-300" : "text-[#6E6E73]"
                   }`}
                 >
-                  {activeSubModal === "portfolio" &&
-                    "All your synthesized prompt templates and solved challenge exercises are archived here."}
-                  {activeSubModal === "bookmarks" &&
-                    "Review saved lessons and interactive learning tools anytime."}
-                  {activeSubModal === "certificates" &&
-                    "Complete all 6 core stages to earn your verified Neural Architect certificate."}
+                  Complete all {totalStagesCount} core stages ({completedQuestsCount}/{totalQuestsCount} quests done) to earn your verified Neural Architect certificate.
                 </p>
                 <button
                   onClick={() => setActiveSubModal(null)}

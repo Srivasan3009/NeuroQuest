@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { UserProfile, Course, AppTheme } from "../../types";
 import { soundFx } from "../../utils/sound";
 import { BrandLogo } from "./BrandLogo";
+import { APPLE_EASE, APPLE_SPRINGS } from "../../utils/motion";
 
 interface TopHeaderProps {
   user: UserProfile;
@@ -49,9 +50,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
   return (
     <motion.header
-      initial={{ y: -16, opacity: 0 }}
+      initial={{ y: -12, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ y: APPLE_SPRINGS.view, opacity: { duration: 0.22, ease: APPLE_EASE } }}
       className="sticky top-0 z-30 w-full px-3 sm:px-6 lg:px-8 pt-2.5 sm:pt-3 pointer-events-none"
     >
       <div
@@ -64,6 +65,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           id="btn-choose-course"
           whileHover={{ scale: 1.015 }}
           whileTap={{ scale: 0.96 }}
+          transition={APPLE_SPRINGS.press}
           onClick={() => {
             soundFx.playTap();
             onOpenCoursePicker();
@@ -103,6 +105,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           <motion.button
             id="btn-theme-toggle-top"
             whileTap={{ scale: 0.94 }}
+            transition={APPLE_SPRINGS.press}
             onClick={() => {
               soundFx.playTap();
               onToggleTheme?.();
@@ -112,29 +115,41 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
           >
             <span
-              className={`p-1.5 rounded-full transition-all duration-250 ${
-                !isDark
-                  ? "bg-white/90 text-amber-500 shadow-xs"
-                  : "text-zinc-500 hover:text-zinc-300"
+              className={`relative p-1.5 rounded-full transition-colors duration-200 ${
+                !isDark ? "text-amber-500" : "text-zinc-500 hover:text-zinc-300"
               }`}
             >
-              <Sun className="w-3.5 h-3.5" />
+              {!isDark && (
+                <motion.span
+                  layoutId="header-theme-pill"
+                  transition={APPLE_SPRINGS.pill}
+                  className="absolute inset-0 rounded-full bg-white/90 shadow-xs"
+                />
+              )}
+              <Sun className="relative z-10 w-3.5 h-3.5" />
             </span>
             <span
-              className={`p-1.5 rounded-full transition-all duration-250 ${
-                isDark
-                  ? "bg-white/[0.16] text-amber-300 shadow-xs"
-                  : "text-zinc-500 hover:text-zinc-700"
+              className={`relative p-1.5 rounded-full transition-colors duration-200 ${
+                isDark ? "text-amber-300" : "text-zinc-500 hover:text-zinc-700"
               }`}
             >
-              <Moon className="w-3.5 h-3.5" />
+              {isDark && (
+                <motion.span
+                  layoutId="header-theme-pill"
+                  transition={APPLE_SPRINGS.pill}
+                  className="absolute inset-0 rounded-full bg-white/[0.16] shadow-xs"
+                />
+              )}
+              <Moon className="relative z-10 w-3.5 h-3.5" />
             </span>
           </motion.button>
 
           {/* Sparks Button */}
           <motion.button
             id="btn-sparks-pill"
+            whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.95 }}
+            transition={APPLE_SPRINGS.press}
             onClick={handleSparksClick}
             className={`min-h-[38px] flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold tabular-nums whitespace-nowrap apple-glass-pill ${
               isDark ? "text-amber-300" : "text-amber-700"
@@ -148,7 +163,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           {/* Streak Button */}
           <motion.button
             id="btn-streak-pill"
+            whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.95 }}
+            transition={APPLE_SPRINGS.press}
             onClick={() => {
               soundFx.playTap();
               onOpenStreakModal();
@@ -167,6 +184,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             id="btn-gift-box"
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.94 }}
+            transition={APPLE_SPRINGS.press}
             onClick={() => {
               soundFx.playTap();
               onOpenGiftModal();
@@ -186,9 +204,22 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         {showSparksBanner && (
           <motion.div
             initial={{ opacity: 0, y: -8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              transition: {
+                y: APPLE_SPRINGS.modal,
+                scale: APPLE_SPRINGS.modal,
+                opacity: { duration: 0.16, ease: APPLE_EASE },
+              },
+            }}
+            exit={{
+              opacity: 0,
+              y: -6,
+              scale: 0.985,
+              transition: { duration: 0.14, ease: APPLE_EASE },
+            }}
             className="pointer-events-auto w-full max-w-6xl mx-auto pt-2"
           >
             <div

@@ -1,5 +1,6 @@
 import React from "react";
 import { motion, type HTMLMotionProps } from "motion/react";
+import { APPLE_SPRINGS } from "../../utils/motion";
 
 export interface AppleSurfaceButtonProps extends HTMLMotionProps<"button"> {
   pressScale?: number;
@@ -13,7 +14,7 @@ export const AppleSurfaceButton = React.forwardRef<
   (
     {
       className = "",
-      pressScale = 0.975,
+      pressScale = 0.976,
       hoverScale = 1.008,
       whileTap,
       whileHover,
@@ -32,14 +33,7 @@ export const AppleSurfaceButton = React.forwardRef<
         ref={ref}
         whileHover={whileHover ?? { scale: hoverScale }}
         whileTap={whileTap ?? { scale: pressScale }}
-        transition={
-          transition ?? {
-            type: "spring",
-            stiffness: 460,
-            damping: 30,
-            mass: 0.75,
-          }
-        }
+        transition={transition ?? APPLE_SPRINGS.press}
         className={mergedClassName}
         {...props}
       >

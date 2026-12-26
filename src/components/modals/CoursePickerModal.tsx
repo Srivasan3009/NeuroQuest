@@ -3,6 +3,7 @@ import { X, Check, BookOpen, Sparkles, Bot, Cpu, Film, TrendingUp } from "lucide
 import { motion, AnimatePresence } from "motion/react";
 import { Course, AppTheme } from "../../types";
 import { soundFx } from "../../utils/sound";
+import { APPLE_SPRINGS, backdropVariants, modalDialogVariants } from "../../utils/motion";
 
 interface CoursePickerModalProps {
   isOpen: boolean;
@@ -51,20 +52,20 @@ export const CoursePickerModal: React.FC<CoursePickerModalProps> = ({
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
           {/* Backdrop */}
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            variants={backdropVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
             onClick={onClose}
-            className="fixed inset-0 bg-black/45 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs"
           />
 
           {/* Dialog */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 16 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            variants={modalDialogVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
             className={`relative z-10 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 space-y-5 max-h-[85vh] overflow-y-auto apple-surface ${
               isDark ? "text-zinc-100" : "text-[#1D1D1F]"
             }`}
@@ -119,13 +120,15 @@ export const CoursePickerModal: React.FC<CoursePickerModalProps> = ({
                 return (
                   <motion.button
                     key={course.id}
-                    whileTap={{ scale: 0.985 }}
+                    whileHover={{ scale: 1.008 }}
+                    whileTap={{ scale: 0.982 }}
+                    transition={APPLE_SPRINGS.press}
                     onClick={() => {
                       soundFx.playTap();
                       onSelectCourse(course);
                       onClose();
                     }}
-                    className={`w-full text-left p-4 rounded-2xl transition-all flex items-start gap-3.5 border ${
+                    className={`w-full text-left p-4 rounded-2xl transition-colors duration-200 flex items-start gap-3.5 border ${
                       isSelected
                         ? isDark
                           ? "bg-[#2997FF]/10 border-[#2997FF]/40"

@@ -1,8 +1,23 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { X, Gift, Sparkles, Zap, Award } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { soundFx } from "../../utils/sound";
 import { AppTheme } from "../../types";
+import { APPLE_SPRINGS, backdropVariants, modalDialogVariants } from "../../utils/motion";
+
+const DAILY_GIFT_STORAGE_KEY = "neuroquest_daily_gift_claimed_date";
+
+function getTodayKey(): string {
+  return new Date().toISOString().split("T")[0];
+}
+
+function isGiftClaimedToday(): boolean {
+  try {
+    return localStorage.getItem(DAILY_GIFT_STORAGE_KEY) === getTodayKey();
+  } catch {
+    return false;
+  }
+}
 
 interface DailyGiftModalProps {
   isOpen: boolean;
@@ -17,7 +32,13 @@ export const DailyGiftModal: React.FC<DailyGiftModalProps> = ({
   onClaimReward,
   theme = "neumorphic",
 }) => {
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState<boolean>(() => isGiftClaimedToday());
+
+  useEffect(() => {
+    if (isOpen) {
+      setOpened(isGiftClaimedToday());
+    }
+  }, [isOpen]);
 
   const isDark =
     theme === "obsidian-gold" ||
@@ -26,8 +47,16 @@ export const DailyGiftModal: React.FC<DailyGiftModalProps> = ({
     theme === "neon-matrix";
 
   const handleOpenChest = () => {
-    if (opened) return;
+    if (opened || isGiftClaimedToday()) {
+      setOpened(true);
+      return;
+    }
     setOpened(true);
+    try {
+      localStorage.setItem(DAILY_GIFT_STORAGE_KEY, getTodayKey());
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
     soundFx.playChestOpen();
     onClaimReward(15, 50);
   };
@@ -37,25 +66,26 @@ export const DailyGiftModal: React.FC<DailyGiftModalProps> = ({
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            variants={backdropVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
             onClick={onClose}
-            className="fixed inset-0 bg-black/45 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs"
           />
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 14 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 14 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            variants={modalDialogVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
             className={`relative z-10 w-full max-w-md rounded-3xl p-6 space-y-5 text-center apple-surface ${
               isDark ? "text-zinc-100" : "text-[#1D1D1F]"
             }`}
           >
             <motion.button
               whileTap={{ scale: 0.92 }}
+              transition={APPLE_SPRINGS.press}
               onClick={onClose}
               aria-label="Close Daily Gift modal"
               className={`absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${

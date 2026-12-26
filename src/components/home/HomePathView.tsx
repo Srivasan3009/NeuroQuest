@@ -12,6 +12,7 @@ import { Stage, Quest, UserProfile, AppTheme, Course } from "../../types";
 import { motion, AnimatePresence } from "motion/react";
 import { soundFx } from "../../utils/sound";
 import { DailyMissionsCard } from "./DailyMissionsCard";
+import { APPLE_EASE, APPLE_SPRINGS } from "../../utils/motion";
 
 interface HomePathViewProps {
   stages: Stage[];
@@ -184,10 +185,20 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
           <AnimatePresence mode="wait">
             <motion.div
               key={activeCourse?.id || "default-course"}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                transition: {
+                  y: APPLE_SPRINGS.view,
+                  opacity: { duration: 0.2, ease: APPLE_EASE },
+                },
+              }}
+              exit={{
+                opacity: 0,
+                y: -6,
+                transition: { duration: 0.14, ease: APPLE_EASE },
+              }}
               className="space-y-6"
             >
               {/* Mobile Tutor Card */}
@@ -238,10 +249,10 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
                 {/* Clean Thin Progress Bar */}
                 <div className="w-full h-2 rounded-full overflow-hidden neu-progress-track">
                   <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${progressPercent}%` }}
-                    transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                    className={`h-full rounded-full ${
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: Math.min(1, Math.max(0, progressPercent / 100)) }}
+                    transition={APPLE_SPRINGS.progress}
+                    className={`h-full w-full origin-left rounded-full will-change-transform ${
                       isDark ? "bg-[#2997FF]" : "bg-[#0071E3]"
                     }`}
                   />
@@ -251,9 +262,10 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
                 <motion.button
                   id="btn-start-today-lesson"
                   whileHover={{ scale: 1.01 }}
-                  whileTap={{ scale: 0.98 }}
+                  whileTap={{ scale: 0.978 }}
+                  transition={APPLE_SPRINGS.press}
                   onClick={handleStartTodayLesson}
-                  className={`w-full min-h-[46px] py-3 px-5 rounded-2xl font-semibold text-sm flex items-center justify-center gap-2 transition-colors ${
+                  className={`w-full min-h-[46px] py-3 px-5 rounded-2xl font-semibold text-sm flex items-center justify-center gap-2 transition-colors duration-200 ${
                     isDark
                       ? "bg-[#0A84FF] hover:bg-[#2997FF] text-white"
                       : "bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-xs"
@@ -421,9 +433,10 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
                                 id={`node-${item.quest.id}`}
                                 whileHover={isUnlocked ? { scale: 1.06 } : {}}
                                 whileTap={isUnlocked ? { scale: 0.94 } : {}}
+                                transition={APPLE_SPRINGS.press}
                                 onClick={() => handleNodeClick(item, isUnlocked)}
                                 disabled={!isUnlocked}
-                                className={`relative w-16 h-16 rounded-full flex items-center justify-center transition-all ${
+                                className={`relative w-16 h-16 rounded-full flex items-center justify-center transition-colors duration-200 ${
                                   isCurrent
                                     ? isDark
                                       ? "bg-[#0A84FF] text-white shadow-[0_8px_24px_rgba(10,132,255,0.35)] ring-4 ring-[#0A84FF]/20"

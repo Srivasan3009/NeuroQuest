@@ -27,6 +27,7 @@ import {
   StudyPartyMessage,
 } from "../../services/social";
 import { soundFx } from "../../utils/sound";
+import { APPLE_SPRINGS, backdropVariants, modalDialogVariants } from "../../utils/motion";
 
 interface FriendsFeedModalProps {
   isOpen: boolean;
@@ -77,8 +78,6 @@ export const FriendsFeedModal: React.FC<FriendsFeedModalProps> = ({
       return () => unsubscribe();
     }
   }, [isOpen]);
-
-  if (!isOpen) return null;
 
   const pendingIncomingCount = friendRequests.filter(
     (r) => r.status === "pending" && r.direction === "incoming"
@@ -182,16 +181,25 @@ export const FriendsFeedModal: React.FC<FriendsFeedModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/45 backdrop-blur-sm">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 12 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 12 }}
-          transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-          className={`w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl overflow-hidden apple-surface ${
-            isDark ? "text-zinc-100" : "text-[#1D1D1F]"
-          }`}
-        >
+      {isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+          <motion.div
+            variants={backdropVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            onClick={onClose}
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs"
+          />
+          <motion.div
+            variants={modalDialogVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className={`relative z-10 w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl overflow-hidden apple-surface ${
+              isDark ? "text-zinc-100" : "text-[#1D1D1F]"
+            }`}
+          >
           {/* Header */}
           <div
             className={`px-6 py-4 flex items-center justify-between border-b apple-glass ${
@@ -285,16 +293,25 @@ export const FriendsFeedModal: React.FC<FriendsFeedModalProps> = ({
                   soundFx.playTap();
                   setActiveTab("feed");
                 }}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap ${
+                className={`relative px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors duration-200 whitespace-nowrap z-10 ${
                   activeTab === "feed"
                     ? isDark
-                      ? "bg-[#2C2C2E] text-white shadow-xs"
-                      : "bg-white text-[#1D1D1F] shadow-xs"
+                      ? "text-white"
+                      : "text-[#1D1D1F]"
                     : isDark
                     ? "text-zinc-400 hover:text-zinc-200"
                     : "text-[#6E6E73] hover:text-[#1D1D1F]"
                 }`}
               >
+                {activeTab === "feed" && (
+                  <motion.span
+                    layoutId="friends-tab-pill"
+                    transition={APPLE_SPRINGS.pill}
+                    className={`absolute inset-0 rounded-full -z-10 ${
+                      isDark ? "bg-[#2C2C2E] shadow-xs" : "bg-white shadow-xs"
+                    }`}
+                  />
+                )}
                 <Activity className="w-3.5 h-3.5" />
                 <span>Local Feed</span>
                 <span className="font-mono tabular-nums opacity-65">{feed.length}</span>
@@ -306,16 +323,25 @@ export const FriendsFeedModal: React.FC<FriendsFeedModalProps> = ({
                   soundFx.playTap();
                   setActiveTab("friends");
                 }}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap ${
+                className={`relative px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors duration-200 whitespace-nowrap z-10 ${
                   activeTab === "friends"
                     ? isDark
-                      ? "bg-[#2C2C2E] text-white shadow-xs"
-                      : "bg-white text-[#1D1D1F] shadow-xs"
+                      ? "text-white"
+                      : "text-[#1D1D1F]"
                     : isDark
                     ? "text-zinc-400 hover:text-zinc-200"
                     : "text-[#6E6E73] hover:text-[#1D1D1F]"
                 }`}
               >
+                {activeTab === "friends" && (
+                  <motion.span
+                    layoutId="friends-tab-pill"
+                    transition={APPLE_SPRINGS.pill}
+                    className={`absolute inset-0 rounded-full -z-10 ${
+                      isDark ? "bg-[#2C2C2E] shadow-xs" : "bg-white shadow-xs"
+                    }`}
+                  />
+                )}
                 <Users className="w-3.5 h-3.5" />
                 <span>Partners</span>
                 <span className="font-mono tabular-nums opacity-65">{mutualFriends.length}</span>
@@ -327,16 +353,25 @@ export const FriendsFeedModal: React.FC<FriendsFeedModalProps> = ({
                   soundFx.playTap();
                   setActiveTab("requests");
                 }}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap ${
+                className={`relative px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors duration-200 whitespace-nowrap z-10 ${
                   activeTab === "requests"
                     ? isDark
-                      ? "bg-[#2C2C2E] text-white shadow-xs"
-                      : "bg-white text-[#1D1D1F] shadow-xs"
+                      ? "text-white"
+                      : "text-[#1D1D1F]"
                     : isDark
                     ? "text-zinc-400 hover:text-zinc-200"
                     : "text-[#6E6E73] hover:text-[#1D1D1F]"
                 }`}
               >
+                {activeTab === "requests" && (
+                  <motion.span
+                    layoutId="friends-tab-pill"
+                    transition={APPLE_SPRINGS.pill}
+                    className={`absolute inset-0 rounded-full -z-10 ${
+                      isDark ? "bg-[#2C2C2E] shadow-xs" : "bg-white shadow-xs"
+                    }`}
+                  />
+                )}
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>Requests</span>
                 {pendingIncomingCount > 0 ? (
@@ -356,16 +391,25 @@ export const FriendsFeedModal: React.FC<FriendsFeedModalProps> = ({
                   soundFx.playTap();
                   setActiveTab("party");
                 }}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap ${
+                className={`relative px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors duration-200 whitespace-nowrap z-10 ${
                   activeTab === "party"
                     ? isDark
-                      ? "bg-[#2C2C2E] text-white shadow-xs"
-                      : "bg-white text-[#1D1D1F] shadow-xs"
+                      ? "text-white"
+                      : "text-[#1D1D1F]"
                     : isDark
                     ? "text-zinc-400 hover:text-zinc-200"
                     : "text-[#6E6E73] hover:text-[#1D1D1F]"
                 }`}
               >
+                {activeTab === "party" && (
+                  <motion.span
+                    layoutId="friends-tab-pill"
+                    transition={APPLE_SPRINGS.pill}
+                    className={`absolute inset-0 rounded-full -z-10 ${
+                      isDark ? "bg-[#2C2C2E] shadow-xs" : "bg-white shadow-xs"
+                    }`}
+                  />
+                )}
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>Squad Chat</span>
               </button>
@@ -1064,8 +1108,9 @@ export const FriendsFeedModal: React.FC<FriendsFeedModalProps> = ({
               Done
             </button>
           </div>
-        </motion.div>
-      </div>
+          </motion.div>
+        </div>
+      )}
     </AnimatePresence>
   );
 };

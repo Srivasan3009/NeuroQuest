@@ -8,6 +8,7 @@ import {
 import { motion } from "motion/react";
 import { soundFx } from "../../utils/sound";
 import { AppTheme } from "../../types";
+import { APPLE_EASE, APPLE_SPRINGS } from "../../utils/motion";
 
 export type NavTab = "home" | "lab" | "league" | "you";
 
@@ -43,9 +44,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   return (
     <motion.nav
       id="app-bottom-dock"
-      initial={{ y: 28, opacity: 0 }}
+      initial={{ y: 20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ y: APPLE_SPRINGS.view, opacity: { duration: 0.22, ease: APPLE_EASE } }}
       className="fixed bottom-3 inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:bottom-5 z-40 sm:w-auto sm:min-w-[400px] apple-glass-dock rounded-full"
     >
       <div className="flex items-center justify-around sm:justify-center sm:gap-1.5 p-1.5">
@@ -57,10 +58,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             <motion.button
               key={tab.id}
               id={`nav-tab-${tab.id}`}
+              whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.94 }}
-              transition={{ type: "spring", stiffness: 400, damping: 28 }}
+              transition={APPLE_SPRINGS.press}
               onClick={() => handleTabClick(tab.id)}
-              className={`relative min-h-[44px] flex-1 sm:flex-initial sm:min-w-[88px] flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-1.5 px-3 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`relative min-h-[44px] flex-1 sm:flex-initial sm:min-w-[88px] flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-1.5 px-3 rounded-full text-xs font-semibold transition-colors duration-200 whitespace-nowrap ${
                 isActive
                   ? isDark
                     ? "text-white"
@@ -73,7 +75,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               {isActive && (
                 <motion.span
                   layoutId="apple-bottom-nav-pill"
-                  transition={{ type: "spring", stiffness: 360, damping: 30, mass: 0.8 }}
+                  transition={APPLE_SPRINGS.pill}
                   className={`absolute inset-0 rounded-full -z-10 ${
                     isDark
                       ? "bg-white/[0.15] border border-white/[0.18] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"

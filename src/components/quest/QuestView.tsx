@@ -17,6 +17,7 @@ import {
 import { Quest, QuestPhase, Stage, AppTheme } from "../../types";
 import { triggerCelebrationConfetti } from "../../utils/confetti";
 import { soundFx } from "../../utils/sound";
+import { APPLE_SPRINGS, createViewVariants } from "../../utils/motion";
 
 interface QuestViewProps {
   quest: Quest;
@@ -55,57 +56,9 @@ const PHASE_ORDER: Record<QuestPhase, number> = {
   reward: 3,
 };
 
-const phaseSlideVariants = {
-  initial: (direction: number) => ({
-    opacity: 0,
-    x: direction > 0 ? 16 : -16,
-    scale: 0.992,
-  }),
-  animate: {
-    opacity: 1,
-    x: 0,
-    scale: 1,
-    transition: {
-      duration: 0.32,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  },
-  exit: (direction: number) => ({
-    opacity: 0,
-    x: direction > 0 ? -16 : 16,
-    scale: 0.995,
-    transition: {
-      duration: 0.18,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  }),
-};
+const phaseSlideVariants = createViewVariants(16);
 
-const cardSlideVariants = {
-  initial: (direction: number) => ({
-    opacity: 0,
-    x: direction > 0 ? 14 : -14,
-    scale: 0.992,
-  }),
-  animate: {
-    opacity: 1,
-    x: 0,
-    scale: 1,
-    transition: {
-      duration: 0.28,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  },
-  exit: (direction: number) => ({
-    opacity: 0,
-    x: direction > 0 ? -14 : 14,
-    scale: 0.995,
-    transition: {
-      duration: 0.16,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  }),
-};
+const cardSlideVariants = createViewVariants(14);
 
 export const QuestView: React.FC<QuestViewProps> = ({
   quest,
@@ -378,7 +331,7 @@ export const QuestView: React.FC<QuestViewProps> = ({
               {isActive && (
                 <motion.span
                   layoutId="quest-phase-pill"
-                  transition={{ type: "spring", stiffness: 360, damping: 30, mass: 0.8 }}
+                  transition={APPLE_SPRINGS.pill}
                   className={`absolute inset-0 rounded-full -z-10 ${
                     isDark
                       ? "bg-white/[0.15] border border-white/[0.18] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
@@ -447,7 +400,7 @@ export const QuestView: React.FC<QuestViewProps> = ({
                           setCardDirection(idx > activeQACardIdx ? 1 : -1);
                           setActiveQACardIdx(idx);
                         }}
-                        className={`h-1.5 rounded-full transition-all ${
+                        className={`h-1.5 rounded-full transition-[width,background-color] duration-250 ease-out ${
                           idx === activeQACardIdx
                             ? "w-7 bg-[#0071E3] dark:bg-[#2997FF]"
                             : isDark
@@ -651,7 +604,7 @@ export const QuestView: React.FC<QuestViewProps> = ({
                             setSelectedConceptOption(opt.id);
                           }
                         }}
-                        className={`p-4 rounded-2xl border transition-all cursor-pointer ${cardStyle}`}
+                        className={`p-4 rounded-2xl border transition-colors duration-180 cursor-pointer ${cardStyle}`}
                       >
                         <div className="flex items-start gap-3">
                           <div
@@ -846,7 +799,7 @@ export const QuestView: React.FC<QuestViewProps> = ({
                             setSelectedBossOption(opt.id);
                           }
                         }}
-                        className={`p-4 rounded-2xl border transition-all cursor-pointer ${cardStyle}`}
+                        className={`p-4 rounded-2xl border transition-colors duration-180 cursor-pointer ${cardStyle}`}
                       >
                         <div className="flex items-start gap-3">
                           <div

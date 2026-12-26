@@ -7,8 +7,11 @@ import {
   RefreshCw,
   Trash2,
 } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
 import { UserProfile, AppTheme } from "../../types";
 import { soundFx } from "../../utils/sound";
+import { backdropVariants, modalDialogVariants } from "../../utils/motion";
+import { ALLOWED_IMAGE_MIME_TYPES, sanitizeSafeImageUrl } from "../../utils/url";
 
 interface AvatarPickerModalProps {
   isOpen: boolean;
@@ -39,12 +42,10 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  if (!isOpen) return null;
-
   const processImageFile = (file: File) => {
-    if (!file.type.startsWith("image/")) {
+    if (!ALLOWED_IMAGE_MIME_TYPES.has(file.type)) {
       setErrorMessage(
-        "Please select a valid image file (PNG, JPG, WEBP, GIF)."
+        "Please select a valid raster image file (PNG, JPG, WEBP, or GIF)."
       );
       soundFx.playWrong();
       return;
@@ -128,7 +129,8 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
     setIsProcessing(true);
     try {
       soundFx.playMissionComplete();
-      await onSaveAvatar(previewUrl);
+      const safeUrl = sanitizeSafeImageUrl(previewUrl);
+      await onSaveAvatar(safeUrl);
       onClose();
     } catch (err: unknown) {
       soundFx.playWrong();
@@ -155,8 +157,24 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm">
-      <div className="apple-surface w-full max-w-md rounded-3xl p-6 space-y-5 overflow-hidden max-h-[90vh] flex flex-col">
+    <AnimatePresence>
+      {isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <motion.div
+            variants={backdropVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            onClick={onClose}
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs"
+          />
+          <motion.div
+            variants={modalDialogVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="relative z-10 apple-surface w-full max-w-md rounded-3xl p-6 space-y-5 overflow-hidden max-h-[90vh] flex flex-col"
+          >
         <div
           className={`flex items-center justify-between pb-3 border-b ${
             isDark ? "border-white/[0.08]" : "border-black/[0.06]"
@@ -361,7 +379,9 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
             )}
           </button>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
   );
 };

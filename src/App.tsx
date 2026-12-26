@@ -19,6 +19,7 @@ import { DailyGiftModal } from "./components/modals/DailyGiftModal";
 import { INITIAL_PROFILE } from "./data/gamification";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import { audioManager, soundFx } from "./utils/sound";
+import { APPLE_EASE, APPLE_SPRINGS, createViewVariants } from "./utils/motion";
 
 const GUEST_THEME_KEY = "neuroquest_guest_theme";
 
@@ -30,34 +31,7 @@ const TAB_INDICES: Record<string, number> = {
   quest: 4,
 };
 
-const sectionVariants = {
-  initial: (direction: number) => ({
-    opacity: 0,
-    x: direction > 0 ? 14 : -14,
-    y: 6,
-    scale: 0.992,
-  }),
-  animate: {
-    opacity: 1,
-    x: 0,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.34,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  },
-  exit: (direction: number) => ({
-    opacity: 0,
-    x: direction > 0 ? -14 : 14,
-    y: -4,
-    scale: 0.995,
-    transition: {
-      duration: 0.2,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  }),
-};
+const sectionVariants = createViewVariants(16);
 
 export default function App() {
   const [stages] = useState<Stage[]>(STAGES_CURRICULUM);
@@ -276,43 +250,39 @@ export default function App() {
   if (isDark) themeBg = "bg-[#09090C] text-[#F5F5F7]";
   if (activeTheme === "warm-editorial") themeBg = "bg-[#F7F5F1] text-[#1D1D1F]";
 
+  const ambientOrbColors = isDark
+    ? activeTheme === "obsidian-gold"
+      ? {
+          topLeft: "rgba(245, 158, 11, 0.14)",
+          midRight: "rgba(14, 165, 233, 0.11)",
+          bottom: "rgba(16, 185, 129, 0.08)",
+        }
+      : {
+          topLeft: "rgba(41, 151, 255, 0.16)",
+          midRight: "rgba(99, 102, 241, 0.12)",
+          bottom: "rgba(16, 185, 129, 0.08)",
+        }
+    : activeTheme === "warm-editorial"
+    ? {
+        topLeft: "rgba(252, 211, 77, 0.22)",
+        midRight: "rgba(253, 164, 175, 0.16)",
+        bottom: "rgba(254, 215, 170, 0.18)",
+      }
+    : {
+        topLeft: "rgba(0, 113, 227, 0.12)",
+        midRight: "rgba(125, 211, 252, 0.19)",
+        bottom: "rgba(110, 231, 183, 0.13)",
+      };
+
+  // Smooth multi-stop radial gradients eliminate expensive live full-screen CSS blur passes
   const ambientBackdrop = (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden transition-opacity duration-700"
-    >
-      <div
-        className={`absolute -top-36 -left-24 w-[480px] h-[480px] rounded-full blur-[110px] transition-colors duration-700 ${
-          isDark
-            ? activeTheme === "obsidian-gold"
-              ? "bg-amber-500/[0.10]"
-              : "bg-[#2997FF]/[0.13]"
-            : activeTheme === "warm-editorial"
-            ? "bg-amber-300/[0.18]"
-            : "bg-[#0071E3]/[0.09]"
-        }`}
-      />
-      <div
-        className={`absolute top-1/3 -right-28 w-[440px] h-[440px] rounded-full blur-[120px] transition-colors duration-700 ${
-          isDark
-            ? activeTheme === "obsidian-gold"
-              ? "bg-sky-500/[0.08]"
-              : "bg-indigo-500/[0.09]"
-            : activeTheme === "warm-editorial"
-            ? "bg-rose-300/[0.12]"
-            : "bg-sky-300/[0.14]"
-        }`}
-      />
-      <div
-        className={`absolute -bottom-32 left-1/3 w-[460px] h-[460px] rounded-full blur-[120px] transition-colors duration-700 ${
-          isDark
-            ? "bg-emerald-500/[0.06]"
-            : activeTheme === "warm-editorial"
-            ? "bg-orange-200/[0.14]"
-            : "bg-emerald-300/[0.09]"
-        }`}
-      />
-    </div>
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      style={{
+        backgroundImage: `radial-gradient(640px circle at 12% 8%, ${ambientOrbColors.topLeft} 0%, transparent 65%), radial-gradient(580px circle at 92% 40%, ${ambientOrbColors.midRight} 0%, transparent 65%), radial-gradient(620px circle at 48% 96%, ${ambientOrbColors.bottom} 0%, transparent 65%)`,
+      }}
+    />
   );
 
   return (
@@ -427,12 +397,22 @@ export default function App() {
               {currentTab === "quest" && activeQuest && (
                 <motion.div
                   key={`quest-${activeQuest.quest.id}`}
-                  initial={{ opacity: 0, y: 18, scale: 0.985 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -14, scale: 0.985 }}
-                  transition={{
-                    duration: 0.34,
-                    ease: [0.22, 1, 0.36, 1],
+                  initial={{ opacity: 0, y: 14, scale: 0.99 }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    transition: {
+                      y: APPLE_SPRINGS.view,
+                      scale: APPLE_SPRINGS.view,
+                      opacity: { duration: 0.18, ease: APPLE_EASE },
+                    },
+                  }}
+                  exit={{
+                    opacity: 0,
+                    y: -8,
+                    scale: 0.995,
+                    transition: { duration: 0.14, ease: APPLE_EASE },
                   }}
                 >
                   <QuestView
@@ -512,9 +492,13 @@ export default function App() {
           isOpen={isGiftModalOpen}
           onClose={() => setIsGiftModalOpen(false)}
           onClaimReward={async (sparks, xp) => {
+            const prevLevel = user.level || 1;
             await dataStore.addSparks(sparks);
-            const updated = await dataStore.getUserProfile();
+            const updated = await dataStore.addXP(xp);
             setUser(updated);
+            if (updated.level > prevLevel) {
+              audioManager.playLevelUp();
+            }
           }}
           theme={activeTheme}
         />

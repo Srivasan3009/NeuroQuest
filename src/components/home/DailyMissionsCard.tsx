@@ -12,8 +12,10 @@ import {
   Flame,
   Check,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { UserProfile, AppTheme, Quest, Stage } from "../../types";
 import { soundFx } from "../../utils/sound";
+import { APPLE_SPRINGS } from "../../utils/motion";
 
 interface DailyMissionsCardProps {
   user: UserProfile;
@@ -475,15 +477,17 @@ export const DailyMissionsCard: React.FC<DailyMissionsCardProps> = ({
         </div>
 
         <div className="w-full h-1.5 rounded-full overflow-hidden neu-progress-track">
-          <div
-            className={`h-full transition-all duration-500 rounded-full ${
+          <motion.div
+            initial={false}
+            animate={{ scaleX: Math.min(1, Math.max(0, progressPercent / 100)) }}
+            transition={APPLE_SPRINGS.progress}
+            className={`h-full w-full origin-left rounded-full will-change-transform ${
               allCompleted
                 ? "bg-emerald-500"
                 : isDark
                 ? "bg-[#2997FF]"
                 : "bg-[#0071E3]"
             }`}
-            style={{ width: `${progressPercent}%` }}
           />
         </div>
       </div>
@@ -627,7 +631,7 @@ export const DailyMissionsCard: React.FC<DailyMissionsCardProps> = ({
                   key={idx}
                   onClick={() => handleSelectDrillOption(idx)}
                   disabled={selectedOption !== null && opt.isCorrect}
-                  className={`w-full text-left p-3 rounded-xl border text-xs transition-all ${
+                  className={`w-full text-left p-3 rounded-xl border text-xs transition-colors duration-180 ${
                     isSelected
                       ? opt.isCorrect
                         ? isDark

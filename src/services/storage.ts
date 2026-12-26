@@ -3,6 +3,10 @@ import { INITIAL_PROFILE, INITIAL_ACHIEVEMENTS, getLevelInfo } from "../data/gam
 import { socialService } from "./social";
 import { auth, db, handleFirestoreError, OperationType } from "./firebase";
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { sanitizeSafeImageUrl } from "../utils/url";
+
+const VALID_AUTH_PROVIDERS = new Set(["google", "firebase", "firebase_email", "guest"]);
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const STORAGE_KEY = "neuroquest_learner_profile_v1";
 
@@ -80,7 +84,7 @@ function normalizeProfile(parsed: Partial<UserProfile>, uid?: string): UserProfi
     email: typeof parsed.email === "string" ? parsed.email : "",
     fullName: typeof parsed.fullName === "string" && parsed.fullName.trim() ? parsed.fullName.trim() : "Cadet",
     username: typeof parsed.username === "string" && parsed.username.trim() ? parsed.username.trim() : "cadet",
-    avatarUrl: typeof parsed.avatarUrl === "string" ? parsed.avatarUrl : "",
+    avatarUrl: sanitizeSafeImageUrl(parsed.avatarUrl),
     level: typeof parsed.level === "number" ? Math.max(1, parsed.level) : 1,
     xp: typeof parsed.xp === "number" ? Math.max(0, parsed.xp) : 0,
     sparks: typeof parsed.sparks === "number" ? Math.max(0, parsed.sparks) : 0,
@@ -136,12 +140,15 @@ function sanitizeUserProfileForFirestore(profile: UserProfile, uid: string): Rec
     email: (profile.email || "").slice(0, 254),
     fullName: (profile.fullName || "Cadet").trim().slice(0, 100) || "Cadet",
     username: (profile.username || "cadet").trim().slice(0, 50) || "cadet",
-    avatarUrl: (profile.avatarUrl || "").slice(0, 200000),
+    avatarUrl: sanitizeSafeImageUrl(profile.avatarUrl),
     level: Math.min(100, Math.max(1, Math.round(profile.level || 1))),
     xp: Math.min(10000000, Math.max(0, Math.round(profile.xp || 0))),
     sparks: Math.min(10000000, Math.max(0, Math.round(profile.sparks || 0))),
     streakDays: Math.min(36500, Math.max(0, Math.round(profile.streakDays ?? 1))),
-    lastActiveDate: (profile.lastActiveDate || new Date().toISOString().split("T")[0]).slice(0, 32),
+    lastActiveDate:
+      typeof profile.lastActiveDate === "string" && ISO_DATE_RE.test(profile.lastActiveDate)
+        ? profile.lastActiveDate
+        : new Date().toISOString().split("T")[0],
     currentStageId: (profile.currentStageId || "ai-foundations").slice(0, 64),
     completedQuestIds: (profile.completedQuestIds || [])
       .filter((q): q is string => typeof q === "string")
@@ -162,7 +169,7 @@ function sanitizeUserProfileForFirestore(profile: UserProfile, uid: string): Rec
     skills: (profile.skills || INITIAL_PROFILE.skills).slice(0, 50),
     achievements: (profile.achievements || INITIAL_ACHIEVEMENTS).slice(0, 100),
     joinedDate: (profile.joinedDate || "Recently").slice(0, 64),
-    authProvider: (profile.authProvider || "google").slice(0, 32),
+    authProvider: VALID_AUTH_PROVIDERS.has(profile.authProvider) ? profile.authProvider : "google",
   };
 
   if (typeof profile.age === "number" && !isNaN(profile.age) && profile.age >= 1 && profile.age <= 150) {

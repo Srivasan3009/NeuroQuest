@@ -2,6 +2,7 @@ import React from "react";
 import { X, Flame, Shield } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { AppTheme } from "../../types";
+import { APPLE_SPRINGS, backdropVariants, modalDialogVariants } from "../../utils/motion";
 
 interface StreakModalProps {
   isOpen: boolean;
@@ -30,25 +31,26 @@ export const StreakModal: React.FC<StreakModalProps> = ({
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            variants={backdropVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
             onClick={onClose}
-            className="fixed inset-0 bg-black/45 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs"
           />
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 14 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 14 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            variants={modalDialogVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
             className={`relative z-10 w-full max-w-md rounded-3xl p-6 space-y-5 apple-surface ${
               isDark ? "text-zinc-100" : "text-[#1D1D1F]"
             }`}
           >
             <motion.button
               whileTap={{ scale: 0.92 }}
+              transition={APPLE_SPRINGS.press}
               onClick={onClose}
               aria-label="Close Streak modal"
               className={`absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${

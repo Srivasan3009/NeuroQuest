@@ -124,7 +124,7 @@ export const AgentLoopWidget: React.FC<AgentLoopWidgetProps> = ({ onGoalAchieved
             type="button"
             disabled={usedTools.includes("queryDB")}
             onClick={() => dispatchTool("queryDB")}
-            className={`p-3 rounded-lg border text-left transition-all ${
+            className={`p-3 rounded-lg border text-left transition-colors duration-180 ${
               usedTools.includes("queryDB")
                 ? "bg-slate-950 border-emerald-500/30 text-emerald-400 opacity-70"
                 : "bg-slate-800/80 hover:bg-slate-800 border-slate-700 text-slate-200 hover:border-cyan-500"
@@ -142,7 +142,7 @@ export const AgentLoopWidget: React.FC<AgentLoopWidgetProps> = ({ onGoalAchieved
             type="button"
             disabled={usedTools.includes("calculator")}
             onClick={() => dispatchTool("calculator")}
-            className={`p-3 rounded-lg border text-left transition-all ${
+            className={`p-3 rounded-lg border text-left transition-colors duration-180 ${
               usedTools.includes("calculator")
                 ? "bg-slate-950 border-emerald-500/30 text-emerald-400 opacity-70"
                 : "bg-slate-800/80 hover:bg-slate-800 border-slate-700 text-slate-200 hover:border-cyan-500"
@@ -160,7 +160,7 @@ export const AgentLoopWidget: React.FC<AgentLoopWidgetProps> = ({ onGoalAchieved
             type="button"
             disabled={usedTools.includes("notifySlack")}
             onClick={() => dispatchTool("notifySlack")}
-            className={`p-3 rounded-lg border text-left transition-all ${
+            className={`p-3 rounded-lg border text-left transition-colors duration-180 ${
               usedTools.includes("notifySlack")
                 ? "bg-slate-950 border-emerald-500/30 text-emerald-400 opacity-70"
                 : "bg-slate-800/80 hover:bg-slate-800 border-slate-700 text-slate-200 hover:border-cyan-500"

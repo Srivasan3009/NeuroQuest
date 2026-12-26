@@ -19,6 +19,7 @@ import {
 import { socialService } from "../../services/social";
 import { FriendsFeedModal } from "../social/FriendsFeedModal";
 import { soundFx } from "../../utils/sound";
+import { APPLE_SPRINGS } from "../../utils/motion";
 
 interface LeagueViewProps {
   user: UserProfile;
@@ -275,7 +276,7 @@ export const LeagueView: React.FC<LeagueViewProps> = ({
               {isActive && (
                 <motion.span
                   layoutId="league-sort-pill"
-                  transition={{ type: "spring", stiffness: 360, damping: 30, mass: 0.8 }}
+                  transition={APPLE_SPRINGS.pill}
                   className={`absolute inset-0 rounded-full -z-10 ${
                     isDark
                       ? "bg-white/[0.15] border border-white/[0.18] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"

@@ -109,4 +109,20 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     expectedResult: "PERMISSION_DENIED",
     reason: "isValidLeaderboardEntry rejects email/age via hasOnly",
   },
+  {
+    id: 13,
+    name: "Malicious Avatar URI Injection",
+    collection: "leaderboard",
+    operation: "update",
+    expectedResult: "PERMISSION_DENIED",
+    reason: "isValidAvatarUrl allows only empty string, https:// URLs, or base64 raster image data URIs",
+  },
+  {
+    id: 14,
+    name: "Email Spoofing Inside Profile",
+    collection: "users",
+    operation: "create",
+    expectedResult: "PERMISSION_DENIED",
+    reason: "isValidUserProfile requires email to match request.auth.token.email when present",
+  },
 ];

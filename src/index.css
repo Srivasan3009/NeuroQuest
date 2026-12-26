@@ -36,52 +36,48 @@
 .apple-surface {
   background: linear-gradient(
     155deg,
-    rgba(255, 255, 255, 0.80) 0%,
-    rgba(255, 255, 255, 0.62) 100%
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(255, 255, 255, 0.68) 100%
   );
-  backdrop-filter: saturate(190%) blur(22px);
-  -webkit-backdrop-filter: saturate(190%) blur(22px);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  backdrop-filter: saturate(165%) blur(14px);
+  -webkit-backdrop-filter: saturate(165%) blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.80);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
     0 1px 2px rgba(15, 23, 42, 0.03),
-    0 10px 30px -4px rgba(15, 23, 42, 0.055);
+    0 10px 28px -6px rgba(15, 23, 42, 0.055);
   transition:
-    background 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark .apple-surface {
   background: linear-gradient(
     155deg,
-    rgba(38, 38, 42, 0.68) 0%,
-    rgba(24, 24, 28, 0.56) 100%
+    rgba(38, 38, 42, 0.74) 0%,
+    rgba(24, 24, 28, 0.64) 100%
   );
-  backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    0 12px 34px -4px rgba(0, 0, 0, 0.42);
+    0 12px 30px -6px rgba(0, 0, 0, 0.42);
 }
 
 .apple-surface-muted {
-  background: rgba(242, 242, 247, 0.60);
-  backdrop-filter: saturate(165%) blur(14px);
-  -webkit-backdrop-filter: saturate(165%) blur(14px);
+  background: rgba(242, 242, 247, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.62);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
   transition:
-    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark .apple-surface-muted {
-  background: rgba(255, 255, 255, 0.048);
-  backdrop-filter: saturate(155%) blur(14px);
-  -webkit-backdrop-filter: saturate(155%) blur(14px);
+  background: rgba(255, 255, 255, 0.055);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
@@ -89,89 +85,85 @@
 .apple-glass {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.58) 0%,
-    rgba(255, 255, 255, 0.36) 100%
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.48) 100%
   );
-  backdrop-filter: saturate(210%) blur(26px);
-  -webkit-backdrop-filter: saturate(210%) blur(26px);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 4px 20px rgba(15, 23, 42, 0.045);
+    0 4px 18px rgba(15, 23, 42, 0.045);
+  transform: translateZ(0);
   transition:
-    background 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark .apple-glass {
   background: linear-gradient(
     180deg,
-    rgba(28, 28, 34, 0.56) 0%,
-    rgba(18, 18, 22, 0.40) 100%
+    rgba(28, 28, 34, 0.64) 0%,
+    rgba(18, 18, 22, 0.50) 100%
   );
-  backdrop-filter: saturate(195%) blur(26px);
-  -webkit-backdrop-filter: saturate(195%) blur(26px);
+  backdrop-filter: saturate(175%) blur(16px);
+  -webkit-backdrop-filter: saturate(175%) blur(16px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 6px 24px rgba(0, 0, 0, 0.36);
+    0 6px 22px rgba(0, 0, 0, 0.36);
 }
 
 .apple-glass-dock {
   background: linear-gradient(
     160deg,
-    rgba(255, 255, 255, 0.56) 0%,
-    rgba(255, 255, 255, 0.34) 100%
+    rgba(255, 255, 255, 0.66) 0%,
+    rgba(255, 255, 255, 0.44) 100%
   );
-  backdrop-filter: saturate(220%) blur(28px);
-  -webkit-backdrop-filter: saturate(220%) blur(28px);
+  backdrop-filter: saturate(195%) blur(20px);
+  -webkit-backdrop-filter: saturate(195%) blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.80);
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
     inset 0 -1px 0 rgba(15, 23, 42, 0.04),
-    0 16px 40px -6px rgba(15, 23, 42, 0.14);
+    0 16px 38px -8px rgba(15, 23, 42, 0.14);
+  transform: translateZ(0);
+  will-change: transform;
   transition:
-    background 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark .apple-glass-dock {
   background: linear-gradient(
     160deg,
-    rgba(40, 40, 46, 0.54) 0%,
-    rgba(22, 22, 27, 0.40) 100%
+    rgba(40, 40, 46, 0.62) 0%,
+    rgba(22, 22, 27, 0.48) 100%
   );
-  backdrop-filter: saturate(200%) blur(28px);
-  -webkit-backdrop-filter: saturate(200%) blur(28px);
+  backdrop-filter: saturate(185%) blur(20px);
+  -webkit-backdrop-filter: saturate(185%) blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
     inset 0 -1px 0 rgba(0, 0, 0, 0.25),
-    0 18px 46px -4px rgba(0, 0, 0, 0.62);
+    0 18px 42px -6px rgba(0, 0, 0, 0.60);
 }
 
 .apple-glass-pill {
-  background: rgba(255, 255, 255, 0.50);
-  backdrop-filter: saturate(185%) blur(16px);
-  -webkit-backdrop-filter: saturate(185%) blur(16px);
+  background: rgba(255, 255, 255, 0.58);
   border: 1px solid rgba(255, 255, 255, 0.76);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.88),
     0 2px 8px rgba(15, 23, 42, 0.04);
   transition:
-    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .apple-glass-pill:hover {
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.76);
 }
 
 .dark .apple-glass-pill {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: saturate(175%) blur(16px);
-  -webkit-backdrop-filter: saturate(175%) blur(16px);
+  background: rgba(255, 255, 255, 0.09);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
@@ -179,7 +171,7 @@
 }
 
 .dark .apple-glass-pill:hover {
-  background: rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 /* Soft compatibility tokens harmonized with Apple Frosted Glass */
@@ -189,9 +181,9 @@
 }
 
 .neu-flat {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: saturate(180%) blur(18px);
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: saturate(160%) blur(12px);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.75);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
@@ -201,59 +193,51 @@
 .neu-raised {
   background: linear-gradient(
     155deg,
-    rgba(255, 255, 255, 0.82) 0%,
-    rgba(255, 255, 255, 0.64) 100%
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(255, 255, 255, 0.68) 100%
   );
-  backdrop-filter: saturate(190%) blur(22px);
-  -webkit-backdrop-filter: saturate(190%) blur(22px);
+  backdrop-filter: saturate(165%) blur(14px);
+  -webkit-backdrop-filter: saturate(165%) blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.78);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 10px 30px -4px rgba(15, 23, 42, 0.055);
+    0 10px 28px -6px rgba(15, 23, 42, 0.055);
 }
 
 .neu-raised-sm {
-  background: rgba(255, 255, 255, 0.76);
-  backdrop-filter: saturate(180%) blur(16px);
-  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  background: rgba(255, 255, 255, 0.80);
   border: 1px solid rgba(255, 255, 255, 0.72);
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
 }
 
 .neu-inset {
-  background: rgba(242, 242, 247, 0.65);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(242, 242, 247, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.55);
 }
 
 .neu-inset-deep {
-  background: rgba(236, 236, 241, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(236, 236, 241, 0.78);
   border: 1px solid rgba(0, 0, 0, 0.05);
 }
 
 .neu-btn {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.84);
   border: 1px solid rgba(255, 255, 255, 0.75);
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
   transition:
-    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .neu-btn:hover {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   border-color: rgba(0, 0, 0, 0.08);
 }
 
 .neu-btn:active,
 .neu-btn.active {
-  background: rgba(242, 242, 247, 0.9);
+  background: rgba(242, 242, 247, 0.92);
   transform: scale(0.975);
 }
 
@@ -265,16 +249,12 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
     0 4px 14px rgba(0, 113, 227, 0.24);
   transition:
-    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .neu-btn-primary:hover {
   background: #0077ed;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 6px 20px rgba(0, 113, 227, 0.3);
 }
 
 .neu-btn-primary:active {
@@ -283,9 +263,7 @@
 }
 
 .neu-pill-accent {
-  background: rgba(242, 242, 247, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(242, 242, 247, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.65);
 }
 
