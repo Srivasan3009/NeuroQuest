@@ -1,0 +1,8 @@
+{
+  "firestore": [
+    {
+      "database": "ai-studio-neuroquest-c75aa05e-ac30-4d28-8db8-c07363f285d8",
+      "rules": "firestore.rules"
+    }
+  ]
+}

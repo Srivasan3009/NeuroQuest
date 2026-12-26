@@ -43,3 +43,45 @@ test("clients cannot create privileged profiles", async () => {
   });
   assert.equal(response.status, 403);
 });
+
+function value(v) {
+  if (typeof v === "string") return { stringValue: v };
+  if (typeof v === "boolean") return { booleanValue: v };
+  if (typeof v === "number") return { integerValue: String(v) };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(value) } };
+  return { mapValue: { fields: fields(v) } };
+}
+function fields(object) {
+  return Object.fromEntries(Object.entries(object).map(([key, v]) => [key, value(v)]));
+}
+test("owners can create a basic profile but cannot promote themselves to Plus", async () => {
+  const profile = {
+    id: "cadet", email: "cadet@example.com", fullName: "Cadet", username: "cadet",
+    avatarUrl: "", level: 1, xp: 0, sparks: 0, streakDays: 1,
+    lastActiveDate: "2026-01-01", currentStageId: "ai-foundations",
+    completedQuestIds: [], inProgressQuestIds: [], openedChests: [],
+    mascotRole: "detective", isPlus: false, theme: "neumorphic",
+    questScores: {}, skills: [], achievements: [], joinedDate: "Recently", authProvider: "google",
+  };
+  const name = "projects/" + project + "/databases/(default)/documents/users/cadet";
+  const commitUrl = "http://" + host + "/v1/projects/" + project + "/databases/(default)/documents:commit";
+  const commit = (write) => fetch(commitUrl, {
+    method: "POST", headers: { Authorization: "Bearer " + token("cadet"), "Content-Type": "application/json" },
+    body: JSON.stringify({ writes: [write] }),
+  });
+  const created = await commit({
+    update: { name, fields: fields(profile) },
+    updateTransforms: [
+      { fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" },
+      { fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" },
+    ],
+  });
+  assert.equal(created.status, 200, await created.text());
+  assert.equal((await request("/users/cadet", token("cadet"))).status, 200);
+  const promoted = await commit({
+    update: { name, fields: fields({ isPlus: true }) },
+    updateMask: { fieldPaths: ["isPlus"] },
+    updateTransforms: [{ fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" }],
+  });
+  assert.equal(promoted.status, 403);
+});
