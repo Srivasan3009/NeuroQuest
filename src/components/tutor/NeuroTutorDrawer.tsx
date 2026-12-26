@@ -13,6 +13,8 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { TutorChatMessage, TutorDifficulty, TutorMode, AppTheme } from "../../types";
 import { askNeuroTutor } from "../../services/tutorApi";
+import { auth } from "../../services/firebase";
+import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 
 interface NeuroTutorDrawerProps {
   isOpen: boolean;
@@ -36,6 +38,17 @@ export const NeuroTutorDrawer: React.FC<NeuroTutorDrawerProps> = ({
     theme === "obsidian-noir" ||
     theme === "cyber-dark" ||
     theme === "neon-matrix";
+
+  const [signedIn, setSignedIn] = useState(Boolean(auth.currentUser));
+  useEffect(() => onAuthStateChanged(auth, (user) => setSignedIn(Boolean(user))), []);
+  const signIn = async () => {
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+      setErrorBanner(null);
+    } catch {
+      setErrorBanner("Could not sign in. Please try again.");
+    }
+  };
 
   const [difficulty, setDifficulty] = useState<TutorDifficulty>("intermediate");
 
@@ -389,6 +402,11 @@ export const NeuroTutorDrawer: React.FC<NeuroTutorDrawerProps> = ({
                 );
               })}
 
+              {!signedIn && (
+                <button type="button" onClick={signIn} className="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm">
+                  Sign in with Google to use NeuroBot
+                </button>
+              )}
               {errorBanner && (
                 <div
                   role="alert"

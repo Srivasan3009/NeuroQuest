@@ -1,6 +1,5 @@
 import { Achievement, SkillMastery, UserProfile, AppTheme, MascotRole } from "../types";
 import { INITIAL_PROFILE, INITIAL_ACHIEVEMENTS, getLevelInfo } from "../data/gamification";
-import { leaderboardService } from "./leaderboard";
 import { socialService } from "./social";
 import { auth, db, handleFirestoreError, OperationType } from "./firebase";
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
@@ -354,9 +353,6 @@ class StorageAdapter implements IDataStore {
         handleFirestoreError(error, OperationType.WRITE, path);
       }
 
-      leaderboardService.syncUserStats(normalized).catch((err) => {
-        console.warn("Leaderboard sync warning:", err);
-      });
     }
   }
 
@@ -567,14 +563,8 @@ class StorageAdapter implements IDataStore {
   }
 
   public async togglePlusSubscription(): Promise<UserProfile> {
-    const profile = await this.getUserProfile();
-    const updated = {
-      ...profile,
-      isPlus: !profile.isPlus,
-      sparks: !profile.isPlus ? (profile.sparks || 0) + 200 : profile.sparks,
-    };
-    await this.saveUserProfile(updated);
-    return updated;
+    // Plus requires a verified billing integration. Never grant it from the client.
+    return this.getUserProfile();
   }
 
   public async resetProgress(): Promise<UserProfile> {
@@ -628,7 +618,6 @@ class StorageAdapter implements IDataStore {
           handleFirestoreError(error, OperationType.UPDATE, path);
         }
       });
-      leaderboardService.syncUserStats(reset).catch(() => {});
     }
 
     return reset;

@@ -4,11 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx server.ts",
+    "dev": "node --env-file-if-exists=.env --import tsx server.ts",
     "build": "vite build",
-    "start": "node server.ts",
+    "start": "node --env-file-if-exists=.env --import tsx server.ts",
     "preview": "vite preview --host 0.0.0.0 --port 3000",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test:rules": "npx --yes firebase-tools@14 emulators:exec --only firestore --project demo-neuroquest \"node --test tests/firestore.rules.test.mjs\""
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",

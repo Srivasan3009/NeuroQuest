@@ -53,52 +53,12 @@ export class LeaderboardService {
   /**
    * Sync current authenticated user's public non-PII stats to Firestore /leaderboard/{uid}
    */
-  public async syncUserStats(user: UserProfile): Promise<void> {
-    const task = this.syncQueue.then(() => this.performSyncUserStats(user));
-    this.syncQueue = task.catch(() => {});
-    return task;
-  }
-
-  private async performSyncUserStats(user: UserProfile): Promise<void> {
-    const firebaseUser = auth.currentUser;
-    if (!user || !firebaseUser) return;
-
-    const uid = firebaseUser.uid;
-    const path = `leaderboard/${uid}`;
-    const entryRef = doc(db, "leaderboard", uid);
-
-    const payload = {
-      uid: uid.slice(0, 128),
-      fullName: (user.fullName || "Cadet").trim().slice(0, 100) || "Cadet",
-      username: (user.username || "cadet").trim().slice(0, 50) || "cadet",
-      avatarUrl: (user.avatarUrl || "").slice(0, 200000),
-      sparks: Math.min(10000000, Math.max(0, Math.round(user.sparks ?? 0))),
-      xp: Math.min(10000000, Math.max(0, Math.round(user.xp ?? 0))),
-      level: Math.min(100, Math.max(1, Math.round(user.level ?? 1))),
-      completedQuestsCount: Math.min(500, Math.max(0, (user.completedQuestIds || []).length)),
-      isPublic: true,
-    };
-
-    try {
-      const snap = await getDoc(entryRef);
-      if (!snap.exists()) {
-        await setDoc(entryRef, {
-          ...payload,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      } else {
-        await updateDoc(entryRef, {
-          ...payload,
-          updatedAt: serverTimestamp(),
-        });
-      }
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, path);
-    }
+  public async syncUserStats(_user: UserProfile): Promise<void> {
+    // Publishing requires a trusted server that validates rewards.
   }
 
   /**
+  
    * Query live rankings from Firestore /leaderboard
    */
   public async getRealRankings(
@@ -108,7 +68,9 @@ export class LeaderboardService {
     const currentUid = auth.currentUser?.uid || currentUser.id;
     const path = "leaderboard";
 
-    if (!auth.currentUser) {
+    // Rankings remain local until a trusted publishing service is available.
+    const publishedRankingsEnabled = false;
+    if (!auth.currentUser || !publishedRankingsEnabled) {
       const selfEntry: RealLeaderboardEntry = {
         id: currentUid,
         rank: 1,
